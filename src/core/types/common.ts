@@ -8,6 +8,8 @@ export type ActivePage =
   | 'photography-video'
   | 'advertising'
   | 'portfolio'
+  | 'project-detail'
+  | 'advertising-portfolio'
   | 'about'
   | 'process'
   | 'contact'
@@ -18,7 +20,8 @@ export type ActivePage =
   | 'academy-paths'
   | 'academy-about'
   | 'academy-register'
-  | 'technical-services';
+  | 'technical-services'
+  | 'not-found';
 
 export interface TestimonialItem {
   id: string;

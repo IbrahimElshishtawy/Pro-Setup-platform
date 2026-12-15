@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { ActivePage } from './core/types/common';
 import { ProjectItem } from './core/types/portfolio';
 import { CourseCategoryId } from './core/types/academy';
@@ -6,26 +6,23 @@ import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
 import { ScrollProgress } from './components/common/ScrollProgress';
 import { FloatingWhatsApp } from './components/common/FloatingWhatsApp';
-import { PageLoadIntro } from './components/common/PageLoadIntro';
 import { BackgroundAtmosphere } from './components/common/BackgroundAtmosphere';
 import { ProjectDetailModal } from './components/modals/ProjectDetailModal';
 import { VideoPlayerModal } from './components/modals/VideoPlayerModal';
 import { QuoteModal } from './components/modals/QuoteModal';
-import { PORTFOLIO_PROJECTS } from './data/portfolioData';
+import { useLanguage } from './core/i18n/LanguageContext';
+import { applyRouteSeo, SITE_URL } from './core/seo/seoConfig';
+import { REAL_PORTFOLIO_PROJECTS } from './data/realProjects';
 
-// Home Views & Cinematic Sections
-import { HeroSection } from './features/home/HeroSection';
-import { QuickCalloutBar } from './components/sections/QuickCalloutBar';
+// Home & Agency Sections
+import { AgencyHeroSection } from './features/home/AgencyHeroSection';
 import { AboutSection } from './components/sections/AboutSection';
-import { TrustMarquee } from './components/sections/TrustMarquee';
-import { ServicesOverview } from './features/home/ServicesOverview';
+import { CoreServicesGridSection } from './components/sections/CoreServicesGridSection';
+import { RealPortfolioShowcase } from './components/sections/RealPortfolioShowcase';
+import { VideoPortfolioSection } from './components/sections/VideoPortfolioSection';
+import { ClientsAndTestimonialsSection } from './components/sections/ClientsAndTestimonialsSection';
 import { WhyChooseUs } from './features/home/WhyChooseUs';
-import { TheCollectiveStory } from './features/home/TheCollectiveStory';
-import { VipClientOffer } from './features/home/VipClientOffer';
-import { PortfolioSection } from './components/sections/PortfolioSection';
-import { VideoShowcaseBanner } from './components/sections/VideoShowcaseBanner';
-import { SocialMediaShowcase } from './features/home/SocialMediaShowcase';
-import { InteractiveMediaShowcase } from './features/home/InteractiveMediaShowcase';
+import { LocationAndMapSection } from './components/sections/LocationAndMapSection';
 import { CtaBanner } from './components/sections/CtaBanner';
 
 // Dedicated Sub-Pages
@@ -36,13 +33,14 @@ import { SoftwareTechPage } from './features/services/SoftwareTechPage';
 import { SecuritySurveillancePage } from './features/services/SecuritySurveillancePage';
 import { PhotographyVideoPage } from './features/services/PhotographyVideoPage';
 import { AdvertisingPage } from './features/services/AdvertisingPage';
-import { PortfolioPage } from './features/portfolio/PortfolioPage';
+import { ProjectDetailPage } from './features/portfolio/ProjectDetailPage';
 import { AboutPage } from './features/about/AboutPage';
 import { ProcessPage } from './features/process/ProcessPage';
 import { ContactPage } from './features/contact/ContactPage';
 import { FaqPage } from './features/faq/FaqPage';
+import { NotFoundPage } from './features/common/NotFoundPage';
 
-// Academy & Technical Services Pages
+// Academy & Technical Services Pages (Preserved)
 import { AcademyLandingPage } from './features/academy/AcademyLandingPage';
 import { CourseCatalogPage } from './features/academy/CourseCatalogPage';
 import { CourseDetailPage } from './features/academy/CourseDetailPage';
@@ -51,179 +49,171 @@ import { AcademyAboutPage } from './features/academy/AcademyAboutPage';
 import { AcademyRegisterPage } from './features/academy/AcademyRegisterPage';
 import { TechnicalServicesPage } from './features/services/TechnicalServicesPage';
 
+const PATH_TO_PAGE: Record<string, ActivePage> = {
+  '': 'home',
+  'services': 'services',
+  'services/digital-marketing': 'digital-marketing',
+  'services/design-branding': 'design-branding',
+  'services/software-technology': 'software-technology',
+  'services/security-surveillance': 'security-surveillance',
+  'services/photography-video': 'photography-video',
+  'services/advertising': 'advertising',
+  'portfolio': 'portfolio',
+  'advertising-portfolio': 'advertising-portfolio',
+  'about': 'about',
+  'process': 'process',
+  'contact': 'contact',
+  'faq': 'faq',
+  'technical-services': 'technical-services',
+  'academy': 'academy',
+  'academy/courses': 'academy-courses',
+  'academy/paths': 'academy-paths',
+  'academy/about': 'academy-about',
+  'academy/register': 'academy-register',
+};
+
+const PAGE_TO_PATH: Record<ActivePage, string> = {
+  'home': '/',
+  'services': '/services',
+  'digital-marketing': '/services/digital-marketing',
+  'design-branding': '/services/design-branding',
+  'software-technology': '/services/software-technology',
+  'security-surveillance': '/services/security-surveillance',
+  'photography-video': '/services/photography-video',
+  'advertising': '/services/advertising',
+  'portfolio': '/portfolio',
+  'project-detail': '/portfolio',
+  'advertising-portfolio': '/advertising-portfolio',
+  'about': '/about',
+  'process': '/process',
+  'contact': '/contact',
+  'faq': '/faq',
+  'technical-services': '/technical-services',
+  'academy': '/academy',
+  'academy-courses': '/academy/courses',
+  'academy-course-detail': '/academy/courses',
+  'academy-paths': '/academy/paths',
+  'academy-about': '/academy/about',
+  'academy-register': '/academy/register',
+  'not-found': '/404',
+};
+
 export function App() {
+  const { lang } = useLanguage();
   const [activePage, setActivePage] = useState<ActivePage>('home');
+  const [activeProjectSlug, setActiveProjectSlug] = useState<string>('aqar-el-masryeen');
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
   const [isVideoModalOpen, setIsVideoModalOpen] = useState(false);
   const [isQuoteModalOpen, setIsQuoteModalOpen] = useState(false);
   const [preselectedService, setPreselectedService] = useState<string | undefined>(undefined);
-  const [activePromoCode, setActivePromoCode] = useState<string>('PS-FOUNDER-25');
+  const [activePromoCode, setActivePromoCode] = useState<string>('');
 
-  // Academy routing state
+  // Academy routing state (preserved)
   const [selectedCourseSlug, setSelectedCourseSlug] = useState<string>('modern-frontend-development');
   const [catalogInitialCategory, setCatalogInitialCategory] = useState<CourseCategoryId | 'all'>('all');
   const [registerInitialCourseSlug, setRegisterInitialCourseSlug] = useState<string | undefined>(undefined);
 
-  // Sync with browser URL / hash (support both direct pathnames and #hash)
-  useEffect(() => {
-    const handleUrlChange = () => {
-      const rawHash = window.location.hash.replace('#', '');
-      const rawPath = window.location.pathname.replace(/^\//, '');
+  // Resolve URL pathname (clean URLs) + backward-compatible #hash
+  const syncFromUrl = useCallback(() => {
+    const rawPath = window.location.pathname.replace(/^\/+|\/+$/g, '');
+    const rawHash = window.location.hash.replace(/^#/, '');
 
-      // Check course detail pattern e.g. #academy-course-modern-frontend-development or /academy/courses/xyz
-      if (rawHash.startsWith('academy-course-')) {
-        const slug = rawHash.replace('academy-course-', '');
+    // 1. Clean path: /portfolio/<slug>
+    if (rawPath.startsWith('portfolio/')) {
+      const slug = rawPath.replace('portfolio/', '');
+      const found = REAL_PORTFOLIO_PROJECTS.find((p) => p.slug === slug);
+      if (found) {
+        setActiveProjectSlug(found.slug);
+        setActivePage('project-detail');
+        return;
+      }
+      setActivePage('not-found');
+      return;
+    }
+
+    // 2. Clean path: /academy/courses/<slug>
+    if (rawPath.startsWith('academy/courses/')) {
+      const slug = rawPath.replace('academy/courses/', '');
+      if (slug) {
         setSelectedCourseSlug(slug);
         setActivePage('academy-course-detail');
         return;
       }
+    }
 
-      if (rawPath.startsWith('academy/courses/')) {
-        const slug = rawPath.replace('academy/courses/', '');
-        if (slug) {
-          setSelectedCourseSlug(slug);
+    // 3. Direct clean path match
+    if (rawPath in PATH_TO_PAGE) {
+      // If root path has a legacy #hash, honor it
+      if (rawPath === '' && rawHash) {
+        if (rawHash.startsWith('academy-course-')) {
+          setSelectedCourseSlug(rawHash.replace('academy-course-', ''));
           setActivePage('academy-course-detail');
           return;
         }
+        if (rawHash in PAGE_TO_PATH) {
+          setActivePage(rawHash as ActivePage);
+          return;
+        }
       }
+      setActivePage(PATH_TO_PAGE[rawPath]);
+      return;
+    }
 
-      // Check direct path mapping
-      const pathMap: Record<string, ActivePage> = {
-        'academy': 'academy',
-        'academy/courses': 'academy-courses',
-        'academy/paths': 'academy-paths',
-        'academy/about': 'academy-about',
-        'academy/register': 'academy-register',
-        'technical-services': 'technical-services',
-      };
-
-      if (pathMap[rawPath]) {
-        setActivePage(pathMap[rawPath]);
-        return;
-      }
-
-      const validPages: ActivePage[] = [
-        'home', 'services', 'digital-marketing', 'design-branding',
-        'software-technology', 'security-surveillance', 'photography-video',
-        'advertising', 'portfolio', 'about', 'process', 'contact', 'faq',
-        'academy', 'academy-courses', 'academy-course-detail', 'academy-paths',
-        'academy-about', 'academy-register', 'technical-services'
-      ];
-
-      if (validPages.includes(rawHash as ActivePage)) {
-        setActivePage(rawHash as ActivePage);
-      }
-    };
-
-    handleUrlChange();
-    window.addEventListener('hashchange', handleUrlChange);
-    window.addEventListener('popstate', handleUrlChange);
-    return () => {
-      window.removeEventListener('hashchange', handleUrlChange);
-      window.removeEventListener('popstate', handleUrlChange);
-    };
+    setActivePage('not-found');
   }, []);
 
-  // Dynamic SEO Page Title & Meta Description update
   useEffect(() => {
-    const titles: Record<ActivePage, { title: string; desc: string }> = {
-      'home': {
-        title: 'PS | PRO SETUP INTERNATIONAL — التجهيزات المتكاملة والحلول الرقمية للشركات',
-        desc: 'شركة PS (PRO SETUP INTERNATIONAL) الكيان الدولي الشامل لتجهيز وتطوير الأعمال: هندسة البرمجيات، شبكات المراقبة وكاميرات CCTV، الإنتاج السينمائي، وحملات النمو والتسويق الدولي.'
-      },
-      'services': {
-        title: 'الخدمات المتكاملة | PS INTERNATIONAL - كل ما تحتاجه أعمالك في مكان واحد',
-        desc: 'استكشف منظومة خدمات PS: التسويق الرقمي، الهوية البصرية، تطوير البرمجيات والتطبيقات، كاميرات المراقبة، والإنتاج السينمائي.'
-      },
-      'digital-marketing': {
-        title: 'التسويق الرقمي وإدارة السوشيال ميديا | PS INTERNATIONAL',
-        desc: 'حملات تسويقية مبنية على الأداء، استهداف الجماهير، إدارة منصات التواصل، صناعة المحتوى، ولوحات تحكم فورية لاستقطاب العملاء.'
-      },
-      'design-branding': {
-        title: 'استوديو الهوية البصرية وتصميم UI/UX | PS INTERNATIONAL',
-        desc: 'تصميم الشعارات، نظم الهوية البصرية للشركات، تصاميم السوشيال ميديا، التغليف الفاخر، وتصميم واجهات وتجربة المستخدم للمواقع والتطبيقات.'
-      },
-      'software-technology': {
-        title: 'الحلول البرمجية والتقنية وتطوير المنصات | PS INTERNATIONAL',
-        desc: 'تطوير مواقع الويب السريعة، وتطبيقات الجوال عبر Flutter، والبرمجيات المخصصة، ولوحات البيانات، والواجهات البرمجية، والبنية السحابية.'
-      },
-      'security-surveillance': {
-        title: 'توريد وتركيب كاميرات المراقبة والأنظمة الأمنية | PS INTERNATIONAL',
-        desc: 'أنظمة CCTV تجارية، كاميرات IP بدقة 4K، وحدات تخزين NVR/DVR، شبكات PoE معزولة، وبوابات التحكم في الدخول والمراقبة 24/7.'
-      },
-      'photography-video': {
-        title: 'التصوير التجاري والإنتاج السينمائي | PS INTERNATIONAL',
-        desc: 'إنتاج إعلامي فائق الدقة، إعلانات تجارية سينمائية 4K، تصوير المنتجات، فيديوهات الريلز السريعة، وهندسة تلوين سينمائية.'
-      },
-      'advertising': {
-        title: 'الحملات الإعلانية وإدارة الميزانيات | PS INTERNATIONAL',
-        desc: 'إدارة الحملات الإعلانية المتكاملة: الفكرة، الاستراتيجية، الابتكار، الإنتاج المرئي، الإطلاق الخوارزمي، والتحسين لمضاعفة العائد.'
-      },
-      'portfolio': {
-        title: 'معرض الأعمال ودراسات الحالة | PS INTERNATIONAL',
-        desc: 'استكشف نماذج مشاريعنا المتكاملة في البرمجيات، الهويات البصرية، الحملات الإعلانية، والأنظمة الأمنية والإنتاج السينمائي.'
-      },
-      'about': {
-        title: 'عن شركة PS INTERNATIONAL | تحالف النخبة لتجهيز الأعمال',
-        desc: 'تعرف على نموذج عملنا المتكامل، ورؤيتنا، ورسالتنا، وقيمنا الجوهرية، وفريق القيادة المتخصص في تجهيز الأعمال.'
-      },
-      'process': {
-        title: 'منهجية العمل المكونة من 6 خطوات | PS INTERNATIONAL',
-        desc: 'من الاستكشاف والتخطيط الاستراتيجي إلى التصميم والبرمجة والإطلاق الحي والدعم المستمر.'
-      },
-      'contact': {
-        title: 'تواصل مع PS INTERNATIONAL | لنصنع شيئاً عظيماً معاً',
-        desc: 'تواصل مباشرة مع فريقنا لمناقشة مشروعك، وطلب عروض الأسعار والاستشارات المخصصة.'
-      },
-      'faq': {
-        title: 'الأسئلة الشائعة والإرشادات | PS INTERNATIONAL',
-        desc: 'إجابات وافية على كافة الاستفسارات المتعلقة بخدماتنا المتكاملة، ومراحل العمل، والأنظمة التقنية والأمنية.'
-      },
-      'academy': {
-        title: 'أكاديمية ProSetup للتدريب التقني المتقدم | مسارات البرمجة والشبكات وصيانة الهواتف',
-        desc: 'انضم إلى ProSetup Academy: برامج تدريبية وتطبيقية معملية في هندسة الويب، تطبيقات Flutter، الأمن السيبراني، شبكات الحاسوب، وصيانة الهواتف الذكية.'
-      },
-      'academy-courses': {
-        title: 'دليل الدورات التدريبية والمختبرات التقنية | ProSetup Academy',
-        desc: 'استكشف كافة دورات البرمجة والشبكات والأمن السيبراني وصيانة الهواتف الذكية المعتمدة على التدريب العملي والمشاريع الحقيقية.'
-      },
-      'academy-course-detail': {
-        title: 'تفاصيل المنهج التدريبي والمشاريع | ProSetup Academy',
-        desc: 'تعرف على محاور الدورة، الوحدات التدريبية، المشاريع العملية، والمتطلبات المسبقة في أكاديمية ProSetup.'
-      },
-      'academy-paths': {
-        title: 'المسارات والخرائط المهنية المنسقة | ProSetup Academy',
-        desc: 'مسارات تعليمية متسلسلة تأخذك من الصفر حتى الاحتراف والجاهزية لسوق العمل في مجالات التكنولوجيا وصيانة الأجهزة الذكية.'
-      },
-      'academy-about': {
-        title: 'عن ProSetup Academy | رؤيتنا وفلسفة التعليم المعملي التطبيقي',
-        desc: 'تعرف على فلسفة التعليم العملي، ورسالتنا في سد الفجوة بين التعليم النظري وسوق العمل، وتجهيزات مختبراتنا الفنية.'
-      },
-      'academy-register': {
-        title: 'التسجيل في دورات ProSetup Academy | استشارة المسار وحجز المقعد',
-        desc: 'سجل بياناتك للالتحاق ببرامجنا التدريبية أو حجز استشارة مجانية مع المستشارين الفنيين لتحديد المسار الأنسب لمستواك.'
-      },
-      'technical-services': {
-        title: 'صيانة الهواتف الذكية والحلول الفنية المؤسسية | PS INTERNATIONAL',
-        desc: 'خدمات معملية لإصلاح أعطال اللوحات الأم، الشاشات، استبدال البطاريات، التفليش، وعقود الصيانة الدورية للأجهزة المؤسسية.'
-      }
+    syncFromUrl();
+    window.addEventListener('popstate', syncFromUrl);
+    window.addEventListener('hashchange', syncFromUrl);
+    return () => {
+      window.removeEventListener('popstate', syncFromUrl);
+      window.removeEventListener('hashchange', syncFromUrl);
     };
+  }, [syncFromUrl]);
 
-    const currentMeta = titles[activePage] || titles['home'];
-    document.title = currentMeta.title;
-    const metaDescription = document.querySelector('meta[name="description"]');
-    if (metaDescription) {
-      metaDescription.setAttribute('content', currentMeta.desc);
+  // Apply per-route SEO metadata & JSON-LD structured data
+  useEffect(() => {
+    if (activePage === 'project-detail') {
+      const project =
+        REAL_PORTFOLIO_PROJECTS.find((p) => p.slug === activeProjectSlug) || REAL_PORTFOLIO_PROJECTS[0];
+      const title =
+        lang === 'ar'
+          ? `${project.nameAr} | معرض أعمال PRO-SETUP`
+          : `${project.nameEn} | PRO-SETUP Portfolio`;
+      const description = lang === 'ar' ? project.overviewAr : project.overviewEn;
+      const path = `/portfolio/${project.slug}`;
+      applyRouteSeo('project-detail', lang, {
+        title,
+        description,
+        path,
+        schema: {
+          '@type': 'CreativeWork',
+          '@id': `${SITE_URL}${path}#project`,
+          name: lang === 'ar' ? project.nameAr : project.nameEn,
+          description,
+          url: `${SITE_URL}${path}`,
+          sameAs: project.liveUrl,
+          creator: { '@id': `${SITE_URL}/#organization` },
+          inLanguage: lang === 'ar' ? 'ar-EG' : 'en-US',
+        },
+      });
+      return;
     }
-  }, [activePage]);
+
+    applyRouteSeo(activePage, lang);
+  }, [activePage, activeProjectSlug, lang]);
 
   const navigateTo = (
     page: ActivePage,
-    meta?: { courseSlug?: string; category?: CourseCategoryId | 'all' }
+    meta?: { courseSlug?: string; projectSlug?: string; category?: CourseCategoryId | 'all' }
   ) => {
     if (meta?.courseSlug) {
       setSelectedCourseSlug(meta.courseSlug);
       setRegisterInitialCourseSlug(meta.courseSlug);
+    }
+    if (meta?.projectSlug) {
+      setActiveProjectSlug(meta.projectSlug);
     }
     if (meta?.category) {
       setCatalogInitialCategory(meta.category);
@@ -231,122 +221,120 @@ export function App() {
 
     setActivePage(page);
 
-    if (page === 'academy-course-detail' && meta?.courseSlug) {
-      window.location.hash = `academy-course-${meta.courseSlug}`;
-    } else {
-      window.location.hash = page;
+    let nextPath = PAGE_TO_PATH[page] || '/';
+    if (page === 'project-detail' && meta?.projectSlug) {
+      nextPath = `/portfolio/${meta.projectSlug}`;
+    } else if (page === 'academy-course-detail' && meta?.courseSlug) {
+      nextPath = `/academy/courses/${meta.courseSlug}`;
+    }
+
+    if (window.location.pathname !== nextPath || window.location.hash) {
+      window.history.pushState({}, '', nextPath);
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const openProjectDetail = (slug: string) => {
+    navigateTo('project-detail', { projectSlug: slug });
+  };
+
   const handleOpenQuote = (serviceId?: string, promoCode?: string) => {
     setPreselectedService(serviceId);
-    if (promoCode) {
-      setActivePromoCode(promoCode);
-    }
+    if (promoCode) setActivePromoCode(promoCode);
     setIsQuoteModalOpen(true);
   };
 
   return (
-    <div className="relative min-h-screen bg-[#020617] text-slate-100 flex flex-col justify-between selection:bg-blue-600 selection:text-white overflow-hidden">
-      {/* 1. Page Load Intro Animation (<1s) */}
-      <PageLoadIntro />
-
-      {/* 2. Dynamic Animated Luxury Tech Atmosphere Background */}
+    <div className="relative min-h-screen bg-[#020617] text-slate-100 flex flex-col justify-between selection:bg-blue-600 selection:text-white overflow-x-hidden">
       <BackgroundAtmosphere />
-
-      {/* 3. Top Scroll Progress Bar */}
       <ScrollProgress />
 
-      {/* 4. Global Navigation Header */}
       <Navbar
         activePage={activePage}
         onNavigate={navigateTo}
-        onOpenQuote={() => handleOpenQuote(undefined, 'PS-FOUNDER-25')}
+        onOpenQuote={() => handleOpenQuote()}
       />
 
-      {/* 7. Main Content Router */}
-      <main className="relative z-10 flex-1 pt-16">
+      <main id="main-content" className="relative z-10 flex-1 pt-20">
         {activePage === 'home' && (
           <>
-            {/* 1. Cinematic Full-screen Hero Section with Video & Quality Badges (CyberWise: 875752b) */}
-            <HeroSection
-              onExploreServices={() => navigateTo('services')}
-              onWatchVideo={() => setIsVideoModalOpen(true)}
-              onSelectVertical={(vert) => navigateTo(vert as ActivePage)}
-              onOpenQuote={() => handleOpenQuote(undefined, 'PS-FOUNDER-25')}
+            {/* 1. Premium Agency Hero Section */}
+            <AgencyHeroSection
+              onExplorePortfolio={() => navigateTo('portfolio')}
+              onExploreVideo={() => navigateTo('advertising-portfolio')}
+              onOpenQuote={() => handleOpenQuote()}
             />
 
-            {/* 2. Top Quick Callout Mini-CTA Bar (CyberWise: a740222) */}
-            <QuickCalloutBar
-              title="هل تبحث عن حماية وتجهيز متكامل لأعمالك على مدار 24/7؟"
-              subtitle="فريقنا المتخصص في هندسة البرمجيات، شبكات المراقبة، والتسويق الدولي جاهز لدعمك فوراً."
-              buttonText="ابدأ مجاناً الآن"
-              onAction={() => handleOpenQuote(undefined, 'PS-FOUNDER-25')}
-            />
-
-            {/* 3. Comprehensive Solutions / About & Manifesto Section (CyberWise: d4007d9) */}
+            {/* 2. Company Introduction */}
             <AboutSection
               onExploreMore={() => navigateTo('about')}
-              onOpenQuote={() => handleOpenQuote(undefined, 'PS-FOUNDER-25')}
+              onOpenQuote={() => handleOpenQuote()}
             />
 
-            {/* 4. Sliding Text Ticker Marquee Ribbon (CyberWise: 676c428) */}
-            <TrustMarquee />
-
-            {/* 5. Robust Core Services Grid with Learn More (CyberWise: 73943fa) */}
-            <ServicesOverview
+            {/* 3. All 10 Official Services Overview */}
+            <CoreServicesGridSection
               onNavigate={navigateTo}
-              onOpenQuote={(service) => handleOpenQuote(service, 'PS-FOUNDER-25')}
+              onOpenQuote={(service) => handleOpenQuote(service)}
             />
 
-            {/* 6. Why Choose Us / Complete Defense Pillars (CyberWise: 5453f55) */}
-            <WhyChooseUs />
-
-            {/* 7. The Collective Story & Foundation Philosophy (CyberWise: Counters & Pillars 367cb44) */}
-            <TheCollectiveStory
-              onExploreServices={() => navigateTo('services')}
-              onOpenQuote={() => handleOpenQuote(undefined, 'PS-FOUNDER-25')}
-            />
-
-            {/* 8. Consultation Offer & VIP Experience Guarantee (CyberWise: 65f5d2a) */}
-            <VipClientOffer onClaimOffer={() => handleOpenQuote(undefined, 'PS-FOUNDER-25')} />
-
-            {/* 9. Categorized Portfolio Section & Projects Grid (CyberWise: 176fab7) */}
-            <PortfolioSection
-              onSelectProject={(p) => {
-                const match = PORTFOLIO_PROJECTS.find(item => item.id === p.id || item.slug === p.slug) || PORTFOLIO_PROJECTS[0];
-                setSelectedProject(match);
-              }}
+            {/* 4. Real Live Project Portfolio */}
+            <RealPortfolioShowcase
+              compact
+              onOpenProject={openProjectDetail}
               onViewAll={() => navigateTo('portfolio')}
             />
 
-            {/* 10. Cinematic Full-width Video Showcase Banner (CyberWise: 1688b2f) */}
-            <VideoShowcaseBanner onPlay={() => setIsVideoModalOpen(true)} />
-
-            {/* 11. Latest Media, Social Insights & Project Showcase (CyberWise: 6eacc92) */}
-            <SocialMediaShowcase />
-
-            {/* 12. Interactive Media Showcase Gallery */}
-            <InteractiveMediaShowcase
-              onSelectProject={(p) => setSelectedProject(p)}
-              onOpenQuote={(service) => handleOpenQuote(service, 'PS-FOUNDER-25')}
+            {/* 5. Advertising & Video Portfolio */}
+            <VideoPortfolioSection
+              compact
+              onViewAll={() => navigateTo('advertising-portfolio')}
             />
 
-            {/* 13. Dramatic Bottom CTA Banner (CyberWise: 64a82dc) */}
+            {/* 6 & 7. Verified Clients & Credible Testimonials */}
+            <ClientsAndTestimonialsSection onOpenProject={openProjectDetail} />
+
+            {/* 8. Why Choose PRO-SETUP */}
+            <WhyChooseUs />
+
+            {/* 9. Location & Google Maps */}
+            <LocationAndMapSection />
+
+            {/* 10. Bottom CTA */}
             <CtaBanner
               onContactClick={() => navigateTo('contact')}
-              onOpenQuote={() => handleOpenQuote(undefined, 'PS-FOUNDER-25')}
+              onOpenQuote={() => handleOpenQuote()}
             />
           </>
         )}
 
-        {/* Existing Technical & Business Services */}
-        {activePage === 'services' && (
-          <ServicesPage
-            onNavigate={navigateTo}
-            onOpenQuote={handleOpenQuote}
+        {activePage === 'portfolio' && (
+          <div className="pb-12">
+            <RealPortfolioShowcase onOpenProject={openProjectDetail} />
+            <ClientsAndTestimonialsSection onOpenProject={openProjectDetail} />
+          </div>
+        )}
+
+        {activePage === 'project-detail' && (
+          <ProjectDetailPage
+            slug={activeProjectSlug}
+            onBack={() => navigateTo('portfolio')}
+            onSelectProject={openProjectDetail}
+            onOpenQuote={(svc) => handleOpenQuote(svc)}
           />
+        )}
+
+        {activePage === 'advertising-portfolio' && (
+          <div className="pb-12">
+            <VideoPortfolioSection />
+            <CtaBanner
+              onContactClick={() => navigateTo('contact')}
+              onOpenQuote={() => handleOpenQuote('إنتاج الفيديو والإعلانات')}
+            />
+          </div>
+        )}
+
+        {activePage === 'services' && (
+          <ServicesPage onNavigate={navigateTo} onOpenQuote={handleOpenQuote} />
         )}
 
         {activePage === 'digital-marketing' && (
@@ -368,7 +356,7 @@ export function App() {
         {activePage === 'photography-video' && (
           <PhotographyVideoPage
             onOpenQuote={handleOpenQuote}
-            onWatchVideo={() => setIsVideoModalOpen(true)}
+            onWatchVideo={() => navigateTo('advertising-portfolio')}
           />
         )}
 
@@ -376,7 +364,6 @@ export function App() {
           <AdvertisingPage onOpenQuote={handleOpenQuote} />
         )}
 
-        {/* Dedicated Technical Repair Services Page */}
         {activePage === 'technical-services' && (
           <TechnicalServicesPage
             onOpenQuote={handleOpenQuote}
@@ -384,7 +371,6 @@ export function App() {
           />
         )}
 
-        {/* ProSetup Academy Sub-Pages */}
         {activePage === 'academy' && (
           <AcademyLandingPage
             onNavigateToCourses={(cat) => navigateTo('academy-courses', { category: cat as CourseCategoryId })}
@@ -425,9 +411,7 @@ export function App() {
         {activePage === 'academy-paths' && (
           <LearningPathsPage
             onNavigateToCourse={(slug) => navigateTo('academy-course-detail', { courseSlug: slug })}
-            onEnrollPath={(pathSlug) => {
-              navigateTo('academy-register');
-            }}
+            onEnrollPath={() => navigateTo('academy-register')}
             onBackToAcademyHome={() => navigateTo('academy')}
           />
         )}
@@ -448,39 +432,36 @@ export function App() {
           />
         )}
 
-        {/* General Brand Pages */}
-        {activePage === 'portfolio' && (
-          <PortfolioPage
-            onSelectProject={(p) => setSelectedProject(p)}
-            onOpenQuote={() => handleOpenQuote()}
-          />
-        )}
-
         {activePage === 'about' && (
-          <AboutPage onOpenQuote={() => handleOpenQuote()} />
+          <>
+            <AboutPage onOpenQuote={() => handleOpenQuote()} />
+            <LocationAndMapSection />
+          </>
         )}
 
         {activePage === 'process' && (
           <ProcessPage onOpenQuote={() => handleOpenQuote()} />
         )}
 
-        {activePage === 'contact' && <ContactPage />}
+        {activePage === 'contact' && (
+          <>
+            <ContactPage />
+            <LocationAndMapSection />
+          </>
+        )}
 
         {activePage === 'faq' && (
           <FaqPage onOpenQuote={() => handleOpenQuote()} />
         )}
+
+        {activePage === 'not-found' && (
+          <NotFoundPage onGoHome={() => navigateTo('home')} />
+        )}
       </main>
 
-      {/* Floating Action WhatsApp */}
       <FloatingWhatsApp />
+      <Footer onNavigate={navigateTo} onOpenQuote={() => handleOpenQuote()} />
 
-      {/* Global Cinematic Footer */}
-      <Footer
-        onNavigate={navigateTo}
-        onOpenQuote={() => handleOpenQuote()}
-      />
-
-      {/* Global Modals */}
       <ProjectDetailModal
         project={selectedProject}
         onClose={() => setSelectedProject(null)}

@@ -1,0 +1,19 @@
+{
+  "name": "PRO-SETUP — Digital Solutions & Advertising Agency",
+  "short_name": "PRO-SETUP",
+  "description": "شركة برو سيت اب للدعاية والإعلان، الإنتاج المرئي، كاميرات المراقبة، وتطوير المواقع والتطبيقات في المحلة الكبرى، الغربية، مصر.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#020617",
+  "theme_color": "#020617",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "/images/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

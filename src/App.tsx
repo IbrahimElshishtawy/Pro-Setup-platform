@@ -16,10 +16,13 @@ import { REAL_PORTFOLIO_PROJECTS } from './data/realProjects';
 
 // Home & Agency Sections
 import { AgencyHeroSection } from './features/home/AgencyHeroSection';
-import { AboutSection } from './components/sections/AboutSection';
+import { EditorialIntroSection } from './components/sections/EditorialIntroSection';
 import { CoreServicesGridSection } from './components/sections/CoreServicesGridSection';
 import { RealPortfolioShowcase } from './components/sections/RealPortfolioShowcase';
 import { VideoPortfolioSection } from './components/sections/VideoPortfolioSection';
+import { SecurityShowcaseSection } from './components/sections/SecurityShowcaseSection';
+import { ProcessTimelineSection } from './components/sections/ProcessTimelineSection';
+import { TechCapabilitiesSection } from './components/sections/TechCapabilitiesSection';
 import { ClientsAndTestimonialsSection } from './components/sections/ClientsAndTestimonialsSection';
 import { WhyChooseUs } from './features/home/WhyChooseUs';
 import { LocationAndMapSection } from './components/sections/LocationAndMapSection';
@@ -258,48 +261,57 @@ export function App() {
       <main id="main-content" className="relative z-10 flex-1 pt-20">
         {activePage === 'home' && (
           <>
-            {/* 1. Premium Agency Hero Section */}
+            {/* 1. Cinematic Agency Hero Section */}
             <AgencyHeroSection
               onExplorePortfolio={() => navigateTo('portfolio')}
               onExploreVideo={() => navigateTo('advertising-portfolio')}
               onOpenQuote={() => handleOpenQuote()}
             />
 
-            {/* 2. Company Introduction */}
-            <AboutSection
-              onExploreMore={() => navigateTo('about')}
-              onOpenQuote={() => handleOpenQuote()}
-            />
+            {/* 2. Editorial Company Introduction */}
+            <EditorialIntroSection onLearnMore={() => navigateTo('about')} />
 
-            {/* 3. All 10 Official Services Overview */}
+            {/* 3. Multi-Layered Services Presentation */}
             <CoreServicesGridSection
               onNavigate={navigateTo}
               onOpenQuote={(service) => handleOpenQuote(service)}
             />
 
-            {/* 4. Real Live Project Portfolio */}
+            {/* 4. Alternating Cinematic Featured Work */}
             <RealPortfolioShowcase
               compact
               onOpenProject={openProjectDetail}
               onViewAll={() => navigateTo('portfolio')}
             />
 
-            {/* 5. Advertising & Video Portfolio */}
+            {/* 5. Cinematic Video Showreel */}
             <VideoPortfolioSection
               compact
               onViewAll={() => navigateTo('advertising-portfolio')}
             />
 
-            {/* 6 & 7. Verified Clients & Credible Testimonials */}
+            {/* 6. Security & Surveillance Showcase */}
+            <SecurityShowcaseSection
+              onOpenQuote={(svc) => handleOpenQuote(svc)}
+              onExploreSecurity={() => navigateTo('security-surveillance')}
+            />
+
+            {/* 7. 6-Step Process Timeline */}
+            <ProcessTimelineSection />
+
+            {/* 8. Verified Technology & Capabilities */}
+            <TechCapabilitiesSection />
+
+            {/* 9. Clients & Verified Reviews Policy */}
             <ClientsAndTestimonialsSection onOpenProject={openProjectDetail} />
 
-            {/* 8. Why Choose PRO-SETUP */}
+            {/* 10. Why PRO-SETUP */}
             <WhyChooseUs />
 
-            {/* 9. Location & Google Maps */}
+            {/* 11. Contact & Google Maps Location */}
             <LocationAndMapSection />
 
-            {/* 10. Bottom CTA */}
+            {/* 12. Closing CTA */}
             <CtaBanner
               onContactClick={() => navigateTo('contact')}
               onOpenQuote={() => handleOpenQuote()}

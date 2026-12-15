@@ -122,7 +122,7 @@ export const CoreServicesGridSection: React.FC<CoreServicesGridSectionProps> = (
   const ArrowDir = isArabic ? ArrowLeft : ArrowRight;
 
   return (
-    <section id="core-services" className="py-20 lg:py-24 relative border-t border-white/[0.06]">
+    <section id="core-services" className="py-20 lg:py-24 relative bg-[#020617] border-t border-white/[0.08]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 text-start">
           <div className="max-w-2xl space-y-3">

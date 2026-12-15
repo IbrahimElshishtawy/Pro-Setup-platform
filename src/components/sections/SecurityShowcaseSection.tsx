@@ -33,7 +33,7 @@ export const SecurityShowcaseSection: React.FC<SecurityShowcaseSectionProps> = (
   ];
 
   return (
-    <section id="security-showcase" className="py-20 lg:py-24 relative border-t border-white/[0.06]">
+    <section id="security-showcase" className="py-20 lg:py-24 relative bg-[#060D1E] border-t border-white/[0.08]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="rounded-3xl bg-gradient-to-br from-[#09152E] via-[#060E1F] to-[#030712] border border-cyan-500/20 p-7 sm:p-10 lg:p-12 overflow-hidden relative">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center text-start">

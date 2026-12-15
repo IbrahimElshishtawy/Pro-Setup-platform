@@ -28,7 +28,7 @@ export const VideoPortfolioSection: React.FC<VideoPortfolioSectionProps> = ({
   const visibleItems = compact ? filtered.slice(0, 6) : filtered;
 
   return (
-    <section id="video-portfolio" className="py-20 lg:py-24 relative border-t border-white/[0.06]">
+    <section id="video-portfolio" className="py-20 lg:py-24 relative bg-[#020617] border-t border-white/[0.08]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Editorial Section Header */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10 text-start">

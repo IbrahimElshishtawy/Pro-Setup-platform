@@ -12,6 +12,13 @@ interface RealPortfolioShowcaseProps {
 const VERIFIED_PROJECT_IMAGES: Record<string, string> = {
   'aqar-el-masryeen': 'https://aqar-el-masryeen-web.web.app/assets/image/Elmasryeen.jpeg',
   cobra: 'https://cobra-a6508.web.app/images/image-828.webp',
+  'kitchen-pro': 'https://kitchen-pro-eg.web.app/images/project-steel-kitchen.jpg',
+};
+
+const VERIFIED_PROJECT_LOGOS: Record<string, { url: string; bg: string }> = {
+  cobra: { url: 'https://cobra-a6508.web.app/images/logo-mark-320.webp', bg: 'bg-[#020617]' },
+  tosel: { url: 'https://tosel.web.app/favicon.svg', bg: 'bg-white' },
+  'kitchen-pro': { url: 'https://kitchen-pro-eg.web.app/images/logo.png', bg: 'bg-white' },
 };
 
 export const RealPortfolioShowcase: React.FC<RealPortfolioShowcaseProps> = ({
@@ -24,7 +31,7 @@ export const RealPortfolioShowcase: React.FC<RealPortfolioShowcaseProps> = ({
   const ArrowDir = isArabic ? ArrowLeft : ArrowRight;
 
   return (
-    <section id="real-portfolio" className="py-20 lg:py-28 relative border-t border-white/[0.06]">
+    <section id="real-portfolio" className="py-20 lg:py-28 relative bg-[#060D1E] border-t border-white/[0.08]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Editorial Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14 text-start">
@@ -123,6 +130,20 @@ export const RealPortfolioShowcase: React.FC<RealPortfolioShowcaseProps> = ({
                     <span className="absolute top-4 start-4 font-mono font-black text-xs px-3 py-1 rounded-full bg-[#020617]/80 border border-white/15 text-cyan-300 backdrop-blur-md">
                       {num}
                     </span>
+                    {VERIFIED_PROJECT_LOGOS[project.slug] && (
+                      <div
+                        className={`absolute top-4 end-4 w-11 h-11 rounded-xl ${VERIFIED_PROJECT_LOGOS[project.slug].bg} p-1.5 border border-white/15 shadow-lg flex items-center justify-center`}
+                      >
+                        <img
+                          src={VERIFIED_PROJECT_LOGOS[project.slug].url}
+                          alt={`${isArabic ? project.nameAr : project.nameEn} Logo`}
+                          width={36}
+                          height={36}
+                          loading="lazy"
+                          className="w-full h-full object-contain"
+                        />
+                      </div>
+                    )}
                   </div>
                 </div>
 

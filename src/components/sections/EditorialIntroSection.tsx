@@ -12,7 +12,7 @@ export const EditorialIntroSection: React.FC<EditorialIntroSectionProps> = ({ on
   const ArrowDir = isArabic ? ArrowLeft : ArrowRight;
 
   return (
-    <section id="editorial-intro" className="py-20 lg:py-28 border-t border-white/[0.06] relative">
+    <section id="editorial-intro" className="py-20 lg:py-28 bg-[#060D1E] border-t border-white/[0.08] relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center text-start">
           {/* Large Editorial Statement */}

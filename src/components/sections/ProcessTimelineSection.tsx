@@ -50,7 +50,7 @@ export const ProcessTimelineSection: React.FC = () => {
   const { isArabic, t } = useLanguage();
 
   return (
-    <section id="our-process" className="py-20 lg:py-24 relative border-t border-white/[0.06]">
+    <section id="our-process" className="py-20 lg:py-24 relative bg-[#020617] border-t border-white/[0.08]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl mb-12 space-y-3 text-start">
           <span className="text-xs font-mono font-bold uppercase tracking-widest text-cyan-400 block">

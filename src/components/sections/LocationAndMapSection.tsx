@@ -7,7 +7,7 @@ export const LocationAndMapSection: React.FC = () => {
   const { isArabic, t } = useLanguage();
 
   return (
-    <section id="location-map" className="py-20 relative border-t border-white/[0.06]">
+    <section id="location-map" className="py-20 relative bg-[#020617] border-t border-white/[0.08]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
           {/* Address & Contact Details */}
